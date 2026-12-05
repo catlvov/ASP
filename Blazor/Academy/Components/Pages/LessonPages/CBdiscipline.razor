@@ -7,7 +7,7 @@
 	<label for="discipline" class="form-label">discipline:</label>
 	@* <InputNumber id="discipline" @bind-Value="Lesson.discipline" class="form-control" aria-required="true" /> *@
 	@* <ValidationMessage For="() => Lesson.discipline" class="text-danger" /> *@
-	<InputSelect @bind-Value="discipline" class="form-control" @bind:after="setDiscipline">
+	<select @bind="discipline" class="form-control" @bind:after="setDiscipline">
 		@if(Group != null)
 		{
 			<option value="-1">--- Выберите диспилину ---</option>
@@ -30,7 +30,7 @@
 		{
 			<option value="-2">---Для начала выберите группу---</option>
 		}
-	</InputSelect>
+	</select>
 </div>
 
 @code
@@ -63,7 +63,7 @@
 		int shedule_count =
 			Context.Schedule.Where(l => l.group == Group.group_Id && l.discipline == discipline).Count();
 		int number_of_lessons = 
-		Context.Disciplines.Where(d => d.discipline_id == discipline).First().number_of_lessons;
+			Context.Disciplines.Where(d => d.discipline_id == discipline).First().number_of_lessons;
 		return shedule_count == number_of_lessons;
 	}
 	bool AllRequirementsComplete(Discipline discipline)
