@@ -25,6 +25,11 @@
     [Parameter]
     public AcademyContext Context { get; set; }
 
+    [Parameter]
+    public Lesson Lesson { get; set; }
+    [Parameter]
+    public EventCallback<Lesson> LessonChanged{ get; set; }
+
     int group = -1;
 
     void setGroup()
@@ -32,6 +37,23 @@
         Group = Context.Groups.Include(g => g.Direction).ThenInclude(d => d.DDR)
                                     .ThenInclude(ddr => ddr.Discipline).ThenInclude(d => d.RequiredDisciplines)
                             .Where(g => g.group_Id == this.group).First();
+        GroupChanged.InvokeAsync(Group);
+
+        Lesson.time = Group.start_time != null ? Group.start_time.Value : new TimeOnly(0);
+        Lesson.date =
+            Context.Schedule.Where(l => l.group == Group.group_Id).Count() == 0 ?
+        Group.start_date.Value :
+        Context.Schedule
+        .Where(l => l.group == Group.group_Id)
+        .Max(l => l.date);
+
+        string query =
+        $"SET DATEFIRST 1; SELECT dbo.GetNextLearningDate(N'{Group.group_name.Trim()}', N'{Lesson.date.ToString("yyyy-MM-dd")}') AS VALUE";
+        Lesson.date =
+            Context.Database
+            .SqlQueryRaw<DateOnly>(query).AsEnumerable()
+            .First();
+
         GroupChanged.InvokeAsync(Group);
     }
 }

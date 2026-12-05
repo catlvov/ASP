@@ -15,7 +15,7 @@
         <EditForm method="post" Model="Lesson" OnValidSubmit="AddLesson" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>   
-            <CBgroup @bind-Group="Group" Context="this.context"/>
+            <CBgroup @bind-Group="Group" @bind-Lesson="Lesson" Context="this.context"/>
             <CBdiscipline @bind-Discipline="Discipline" Group="Group" Context="this.context"/>
             <CBteacher @bind-Teacher="Teacher" Discipline="Discipline" Context="this.context"/>      
             <div class="mb-3">
@@ -27,7 +27,7 @@
             <div class="mb-3">
                 <span class="text-danger">*</span>
                 <label for="time" class="form-label">time:</label> 
-                <InputDate id="time" @bind-Value="Lesson.time" class="form-control" aria-required="true"/> 
+                <InputDate Type="InputDateType.Time" id="time" @bind-Value="Lesson.time" class="form-control" aria-required="true"/> 
                 <ValidationMessage For="() => Lesson.time" class="text-danger" /> 
             </div>        
             <div class="mb-3">
