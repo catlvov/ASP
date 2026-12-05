@@ -1,0 +1,37 @@
+﻿@using Academy.Models;
+@using Microsoft.EntityFrameworkCore;
+@inject IDbContextFactory<AcademyContext> DbFactory;
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="group" class="form-label">group:</label>
+    @* <InputNumber id="group" @bind-Value="Lesson.group" class="form-control" aria-required="true"/>  *@
+    @* <ValidationMessage For="() => Lesson.group" class="text-danger" /> *@
+    <select @bind="group" class="form-control" @bind:after="setGroup">
+        <option value="-1">--- Выберите группу ---</option>
+        @foreach(Group group in Context.Groups)
+        {
+            <option value="@group.group_Id">@group.group_name</option>
+        }
+    </select>
+</div>
+
+@code {
+    // AcademyContext context;
+    [Parameter] 
+    public Group Group { get; set; }
+    [Parameter]
+    public EventCallback<Group> GroupChanged { get; set; }
+    [Parameter]
+    public AcademyContext Context { get; set; }
+
+    int group = -1;
+
+    void setGroup()
+    {
+        Group = Context.Groups.Include(g => g.Direction).ThenInclude(d => d.DDR)
+                                    .ThenInclude(ddr => ddr.Discipline).ThenInclude(d => d.RequiredDisciplines)
+                            .Where(g => g.group_Id == this.group).First();
+        GroupChanged.InvokeAsync(Group);
+    }
+}

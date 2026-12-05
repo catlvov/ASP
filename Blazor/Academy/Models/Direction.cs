@@ -13,5 +13,6 @@ namespace Academy.Models
 
         //Navigation properties
         public ICollection<Group> Groups { get; set; }
+        public ICollection<DisciplinesDirectionRelation> DDR { get; set; }
     }
 }

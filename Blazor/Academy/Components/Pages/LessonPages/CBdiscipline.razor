@@ -1,0 +1,86 @@
+﻿@using Academy.Models;
+@using Microsoft.EntityFrameworkCore;
+@inject IDbContextFactory<AcademyContext> DbFactory;
+
+<div class="mb-3">
+	<span class="text-danger">*</span>
+	<label for="discipline" class="form-label">discipline:</label>
+	@* <InputNumber id="discipline" @bind-Value="Lesson.discipline" class="form-control" aria-required="true" /> *@
+	@* <ValidationMessage For="() => Lesson.discipline" class="text-danger" /> *@
+	<InputSelect @bind-Value="discipline" class="form-control" @bind:after="setDiscipline">
+		@if(Group != null)
+		{
+			<option value="-1">--- Выберите диспилину ---</option>
+			@* @foreach (Discipline discipline in disciplines)
+			{
+				if (DisciplineAlreadyInShedule(discipline.discipline_id)) continue;
+				<option value="@discipline.discipline_id">@discipline.discipline_name</option>
+			} *@
+			@foreach (DisciplinesDirectionRelation ddr in this.ddr)
+			{
+				if 
+				(
+					DisciplineAlreadyInShedule(ddr.discipline) 
+					|| !AllRequirementsComplete(ddr.Discipline)
+				) continue;
+				<option value="@ddr.discipline">@ddr.Discipline.discipline_name</option>
+			}
+		}
+		else
+		{
+			<option value="-2">---Для начала выберите группу---</option>
+		}
+	</InputSelect>
+</div>
+
+@code
+{
+	[Parameter]
+	public Discipline Discipline { get; set; }
+
+	[Parameter]
+	public AcademyContext Context { get; set; }
+
+	[Parameter]
+	public Group Group { get; set; }
+
+	[Parameter]
+	public EventCallback<Discipline> DisciplineChanged{ get; set; }
+	List<Discipline> disciplines;
+	List<DisciplinesDirectionRelation> ddr;
+	int discipline = -1;
+	protected override void OnInitialized()
+	{
+		disciplines = Context.Disciplines.ToList();
+	}
+	protected override void OnParametersSet()
+	{
+		@if(discipline < 0)discipline = Group != null ? -1 : -2;
+		if (Group != null && Group.Direction != null && Group.Direction.DDR != null) ddr = Group.Direction.DDR.ToList();
+	}
+	bool DisciplineAlreadyInShedule(int discipline)
+	{
+		int shedule_count =
+			Context.Schedule.Where(l => l.group == Group.group_Id && l.discipline == discipline).Count();
+		int number_of_lessons = 
+		Context.Disciplines.Where(d => d.discipline_id == discipline).First().number_of_lessons;
+		return shedule_count == number_of_lessons;
+	}
+	bool AllRequirementsComplete(Discipline discipline)
+	{
+		foreach (DependentDisciplines rb in discipline.RequiredDisciplines)
+		{
+			if (!DisciplineAlreadyInShedule(rb.discipline)) return false;
+		}
+		return true;
+	}
+
+	void setDiscipline()
+	{
+		Discipline = Context.Disciplines
+						.Include(d => d.TDR).ThenInclude(tdr => tdr.Teacher)
+						.Where(d => d.discipline_id == this.discipline)
+						.First();
+		DisciplineChanged.InvokeAsync(Discipline);
+	}
+}
